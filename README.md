@@ -23,9 +23,23 @@
 
 - [`README.md`](README.md) — mapa rejestrów (ten plik),
 - [`hewalex-hardware.md`](hewalex-hardware.md) — podłączenie konwertera USR-DR164 do pompy,
-- [`home-assistant.md`](home-assistant.md) — co zrobić, żeby pompa działała w Home Assistant.
+- [`home-assistant.md`](home-assistant.md) — co zrobić, żeby pompa działała w Home Assistant,
+- [`hewalex2mqtt/`](hewalex2mqtt) — **dodatek Home Assistant** (instalacja niżej),
+- [`examples/`](examples) — przykładowy panel Lovelace.
 
-Rejestry pompy ciepła **Hewalex PCCO** (monoblok R32) ze sterownikiem **PG-426** i modułem wykonawczym **MG-426**, czytane przez port RS485 modułu (port „modemowy”, ten sam, którego używa EKO-LAN). Opis powstał przy budowie dodatku Home Assistant `hewalex2mqtt`. To obserwacje z jednej instalacji, a nie dokumentacja producenta. Stan na **16.10.2026**.
+## Instalacja dodatku w Home Assistant
+
+[![Dodaj repozytorium do Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fstrzempa%2Fhewalex-pcco-mqtt)
+
+1. **Ustawienia → Dodatki → Sklep → ⋮ → Repozytoria** → dodaj `https://github.com/strzempa/hewalex-pcco-mqtt`.
+2. Zainstaluj **Hewalex PCCO to MQTT**, w zakładce **Konfiguracja** wpisz `host` (IP konwertera DR164) i uruchom. Potrzebny dodatek **Mosquitto broker**.
+3. Zapis nastaw jest domyślnie **wyłączony** (`allow_write: false`) — włącz go świadomie.
+
+**EN:** Add this repository in *Settings → Add-ons → Add-on store → ⋮ → Repositories*, install **Hewalex PCCO to MQTT**, set `host` to the IP of your RS485 converter. Writing settings is disabled by default.
+
+---
+
+Rejestry pompy ciepła **Hewalex PCCO** (monoblok R32) ze sterownikiem **PG-426** i modułem wykonawczym **MG-426**, czytane przez port RS485 modułu (port „modemowy”, ten sam, którego używa EKO-LAN). Opis powstał przy budowie dodatku Home Assistant `hewalex2mqtt`. To obserwacje z jednej instalacji, a nie dokumentacja producenta. Stan na **27.11.2026**.
 
 Oznaczenia pewności:
 
@@ -104,7 +118,7 @@ Panel PG-426 jest kontrolerem i rozmawia z modułem MG-426. Port RS485 rozmawia 
 | Rejestr | Bajt niski | Bajt wysoki |
 |---|---|---|
 | 120 | rok % 100 | miesiąc |
-| 122 | dzień | dzień tygodnia (0 = poniedziałek) 🟡 |
+| 122 | data | starszy bajt = dzień tygodnia (0 = niedziela, 1 = poniedziałek … 6 = sobota), młodszy bajt = dzień miesiąca; zmienia się ok. 00:00 (np. `0x0410` czw. 16 → `0x0511` pt. 17 → `0x0612` sob. 18 → `0x0013` nd. 19) ✅ |
 | 124 | godzina | minuta |
 | 126 | sekunda | ❓ |
 
@@ -182,7 +196,7 @@ Bit wbudowanej grzałki elektrycznej pompy nie jest jeszcze ustalony; trzeba go 
 | 330 | **LP1**: niskie ciśnienie [bar] | fl10 | ✅ |
 | 332 | 0 | word | ❓ |
 | 334 | 64 / 80 w trakcie pracy, 64 po zatrzymaniu → bieg wentylatora? | word | 🟡 |
-| 336 | 8 przez kilka minut przy szczycie prądu → ograniczenie / zabezpieczenie? | word | ❓ |
+| 336 | flagi: **bit 11 (2048) = trwa ładowanie CWU** (pojawia się przy starcie grzania CWU, gdy 208 = 0x000D, znika po jego końcu — 3/3 cykle 16–17.10); bit 3 (8) przez kilka minut przy szczycie prądu sprężarki → ograniczenie / zabezpieczenie | word | bit 11 🟡, bit 3 ❓ |
 | 338 | 0 → 4096 (bit 12) przy zatrzymaniu sprężarki → postój / blokada ponownego startu? | word | ❓ |
 
 Moc sprężarki można szacować jako U1 × I1 (moc pozorna, błąd ok. ±15 %).
@@ -285,18 +299,19 @@ Moc sprężarki można szacować jako U1 × I1 (moc pozorna, błąd ok. ±15 %).
 | Rejestr | Nastawa | Typ | Zakres (raw) | Zapis | Pewność |
 |---|---|---|---|---|---|
 | **1070** | **CWU: temperatura komfort** | te10 | 350–550 (35–55 °C), krok 0,5 | ✅ | ✅ |
-| 1072 | CWU eko? | te10 | — | — | ❓ |
+| 1072 | **CWU eko** — POTWIERDZONE 01.11.2026 (panel Obieg CWU eko = 41 = rej. 1072); zapis razem z komfort (opcja cwu_eko_reg) | te10 | 350 | 550 | ✅ |
 | 1074 | ? | te10 | — | — | ❓ |
 | **1176** | **CO1: temperatura pokojowa komfort** | te10 | 150–260 (15–26 °C), krok 0,1 | ✅ | ✅ |
 | **1178** | **CO1: temperatura pokojowa eko** | te10 | 150–260 | ✅ | ✅ (zgodna z panelem) |
-| 1182 | CO1: temperatura pokojowa (trzecia nastawa, np. nocna?); zapis 22,5 → ack, odczyt zgodny | te10 | 150–260 | ✅ | ❓ znaczenie w testach |
+| 1182 | CO1: temperatura pokojowa — **kandydat na nastawę nocną**. Noc 15/16.10 (1182 = 21,5, komfort = eko = 22,5): pompy CO1 nie ruszyły do 05:59 mimo T12 21,7 → w nocy działa inna nastawa niż komfort/eko. Noc 16/17.10 (1182 = 22,5): T12 przed 06:00 min 22,2 = próg 22,5 − 0,3, nie przekroczony → nierozstrzygnięte. Zapis 22,5 / 22,0 → ack, odczyt zgodny | te10 | 150–260 | ✅ | 🟡 |
 | **1184** | **CO1: histereza pokojowa** | fl10 | 1–20 (0,1–2,0 °C) | ✅ | ✅ |
 | 1186 | 45,0 °C | te10 | — | — | ❓ |
-| 1188 | 40,0 °C → kandydat na **CWU eko** | te10 | — | — | ❓ |
+| 1188 | 40,0 °C → NIE jest CWU eko (01.11: CWU eko = 1072); znaczenie nieznane | te10 | — | — | ❓ |
 | **1192** | **CO1: krzywa grzewcza** | word | 1–9 | ✅ | ✅ |
 | 1020 | −20,0 (to NIE jest „T zewnętrzna wyłączenia”, która na panelu ma −25) | te10 | — | — | ❓ |
 | 1240 | 21,0 °C | te10 | — | — | ❓ |
 | 1242 | 60,0 °C → max zasilania? | te10 | — | — | ❓ |
+| **1262** | **Maks. bieg sprężarki: PV / magazyn ciepła** — test 17.11.2026: zmiana na panelu 5→4→5 widoczna tylko w 1262; zapis 4 → ack `0x70`, odczyt zgodny. **Działa tylko w trybie PV / magazyn ciepła** (wejście „Sterowanie zewnętrzne”); przy zwykłym grzaniu (limit 3) sprężarka i tak doszła do biegu 6 | word | 1–10 | ✅ | ✅ |
 
 Wskazówki praktyczne:
 
@@ -328,6 +343,10 @@ W `mvdklip/Domoticz-Hewalex` (`devices/pcwu.py`) jest mapa dla pompy CWU **PCWU*
 
 ## Historia zmian
 
+- **17.11.2026:** 1262 = maks. bieg sprężarki dla trybu PV / magazyn ciepła (test panel + zapis); w zwykłej pracy limit nie działa.
+- **01.11.2026:** analiza skanu 16.10–01.11 (6235 zmian, tabela na końcu): 200 = bieg sprężarki 0–10, 208 bit 10 = odszranianie, 208 bity 11+12 = antylegionella, 336 bit 11 = żądanie grzania CWU, 338 bit 12 = postój sprężarki; 1072 = CWU eko (potwierdzone z panelem).
+- **19.10.2026:** przegląd skanu po 3 dobach (16–19.10, 1838 zmian, 50 rejestrów). 122 rozszyfrowany (data: dzień tygodnia + dzień miesiąca). 336 bit 11 = ładowanie CWU. 408 (CWU zadana z programu) potwierdzony: 0 w oknie 02:00–06:00, 41 °C 06:00–07:00, 45/47 °C w tanich strefach — program CWU działa „wartością zadaną”. **Brak osobnego rejestru trybu eko/komfort** w czytelnym zakresie 226–1355: żaden rejestr nie zmienia się powtarzalnie o 22:00 / 06:00 (≥ 2 doby) — tryb najpewniej w zakresie z NACK (< 226 / > 1355) albo tylko w panelu. Kandydaci 322 / 334 / 338 / 400 / 402 / 456 / 466 / 460 — bez nowych faktów (zachowanie jak 16.10).
+- **17.10.2026:** 1182 — korekta: noc 16/17.10 nierozstrzygnięta (T12 przed 06:00 nie zeszło poniżej progu), noc 15/16.10 wskazuje, że w nocy działa inna nastawa niż komfort/eko → 1182 nadal najlepszy kandydat na nastawę nocną. HA zapisuje teraz tę samą wartość do 1176, 1178 i 1182 (`co1_lustro_1182: true`).
 - **16.10.2026 (2):** sekcja 9 — tropy z mapy PCWU (208 bit 0/2, status oczekiwania, 252/256); `hewalex2mqtt` 1.1.2 dzieli bloki z NACK, żeby znaleźć częściowo dostępne zakresy 0–119 i > 1356 (wynik: `obraz.json` → `zakresy`).
 - **16.10.2026:** pierwsza wersja: mapa z `hewalex2mqtt` 1.1.1, wyjścia z rejestru 208 (test 15.10), pierwszy przegląd skanu 0–2600 (kandydaci w blokach 300 i 400).
 
@@ -341,3 +360,22 @@ W `mvdklip/Domoticz-Hewalex` (`devices/pcwu.py`) jest mapa dla pompy CWU **PCWU*
 - Własne obserwacje: odczyty przez RS485, testy zapisu, porównanie z panelem PG-426, pełny skan adresów 0–2600 (10–16.10.2026).
 
 Rejestry pochodzą z jednej instalacji (PG-426 G-426-P03, MG-426 MG426-P02-2U3). Inne wersje firmware mogą się różnić. Zapis nastaw robisz na własne ryzyko.
+
+## Analiza skanu 16.10–01.11.2026 (6235 zmian) — wnioski 01.11
+| Rejestr / bit | Znaczenie | Dowód |
+|---|---|---|
+| **200** | **bieg (stopień mocy) sprężarki 0–10** | I1 rośnie z wartością: 0 → 0,8 A, 1 → 3,9, 5 → 8,4, 8 → 13,3, 10 → 14,7 A |
+| **208 bit 10 (0x400)** | **odszranianie** | 27.10 02:36–02:45 (T14 −0,4 °C): jedyne zdarzenie; razem z 434 = 1, 332 = 1, wentylator 334 = 4, 472/476 = 4; T2 bufora 34,5 → 28,8 °C (ciepło pobrane na odszranianie) |
+| **434** | 1 = odszranianie (zawór 4-drogowy?) | jw. |
+| 332 | 1 = odszranianie | jw. |
+| 472, 476 | 0 postój / 2 praca / 4 odszranianie | jw. |
+| **208 bity 11 + 12** | **antylegionella aktywna** | tylko pn 19.10 05:08 i 26.10 05:02, ~90 min; T1 rośnie tylko do ~52–53 °C (sprężarka; grzałka CWU w pompie = NIE) |
+| 208 bit 7 | krótkie impulsy 3–17 min przy postoju sprężarki, wartość 128/133/141 | znaczenie nieustalone (nie grzałka — T14 5–19 °C) |
+| **336 bit 11** | **żądanie grzania CWU** | ON zawsze przy 208 = 0x000D (grzanie wody) |
+| 336 bit 3 | impulsy 3–4 min przy pracy CO | nieustalone |
+| **338 bit 12** | postój sprężarki | 100 % zgodne z I1 = 0 |
+| 334 | wentylator: 0 / 64 / 80 (praca), 4 (odszranianie) | |
+| 400 | NIE licznik godzin: 0x1313 ↔ 0x1413 przy start/stop | |
+| 460 | etap pracy 0–10 | |
+| 212 | 0 postój / 19–20 praca | |
+- Rejestry obiegu chłodniczego 300–330 są w szum.json (nie logowane po 1. dniu).

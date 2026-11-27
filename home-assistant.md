@@ -47,17 +47,13 @@ Dodatek przedstawia się jako kontroler o adresie 1 / 1 i pyta urządzenie 4 / 2
 
 Dodatek `hewalex2mqtt` pobiera dane brokera automatycznie od Supervisora. Zewnętrzny broker ustawisz w opcji `mqtt_override`.
 
-## 4. Dodatek `hewalex2mqtt` (dodatek lokalny)
+## 4. Dodatek `hewalex2mqtt`
 
-Dodatek instaluje się jako **dodatek lokalny**, czyli katalog w `/addons` na HA.
+Kod dodatku jest w katalogu [`hewalex2mqtt/`](hewalex2mqtt) tego repozytorium, a samo repozytorium jest **repozytorium dodatków Home Assistant**.
 
-> Kod dodatku nie jest jeszcze opublikowany w tym repozytorium (będzie w katalogu `hewalex2mqtt/`). Korzysta z biblioteki `hewalex_geco` z projektu Domoticz-Hewalex i dodaje własną klasę urządzenia PCCO.
-
-Instalacja:
-
-1. Skopiuj katalog `hewalex2mqtt/` (pliki `config.yaml`, `build.yaml`, `Dockerfile`, `run.sh`, `hewalex2mqtt.py`) do `/addons/hewalex2mqtt/`. Możesz to zrobić przez dodatek **Samba share** (udział `addons`), **Studio Code Server** albo **SSH**.
-2. **Ustawienia → Dodatki → Sklep → ⋮ → Sprawdź aktualizacje.** Na liście pojawi się sekcja **Dodatki lokalne** z „Hewalex PCCO to MQTT”.
-3. Zainstaluj dodatek (budowa obrazu trwa kilka minut), uzupełnij opcje i go uruchom.
+1. **Ustawienia → Dodatki → Sklep → ⋮ → Repozytoria** → dodaj `https://github.com/strzempa/hewalex-pcco-mqtt`.
+2. Na liście pojawi się „Hewalex PCCO to MQTT”. Zainstaluj go (budowa obrazu trwa kilka minut).
+3. W **Konfiguracji** wpisz `host` (IP konwertera DR164), w razie potrzeby `port`, i uruchom.
 4. W zakładce **Dziennik** powinno być widać: `polaczono z <IP>:8899 (modul 4/2)`, `polaczono z brokerem` i `opublikowano discovery dla … encji`.
 
 ### Opcje dodatku
@@ -70,11 +66,11 @@ Instalacja:
 | `config_every` | `4` | co który cykl czytać blok nastaw 1070+ |
 | `device_name` | `Pompa ciepła Hewalex` | nazwa urządzenia w HA |
 | `base_topic` | `hewalex` | prefiks tematów MQTT |
-| `allow_write` | `true` | zapis nastaw; `false` = tylko odczyt (encje `number`/`climate` bez sterowania) |
+| `allow_write` | `false` | zapis nastaw; `false` = tylko odczyt (encje `number`/`climate` bez sterowania) |
 | `eko_rowne_komfort` | `true` | każdy zapis temperatury komfort idzie też do rejestru eko (1176 → 1178), więc harmonogram panelu przestaje mieć znaczenie |
-| `cwu_eko_reg` | `0` | rejestr CWU eko (0 = nie zapisuj; kandydat 1188, niepotwierdzony) |
+| `cwu_eko_reg` | `0` | rejestr CWU eko (0 = nie zapisuj; na PG-426 G-426-P03 potwierdzony **1072**) |
 | `co1_lustro_1182` | `false` | zapis zadanej CO1 także do 1182 (w testach) |
-| `skan_rejestrow` | `true` | wolny skan całej pamięci modułu i dziennik zmian w `/share/hewalex2mqtt/skan/` (do rozpracowywania rejestrów; można wyłączyć) |
+| `skan_rejestrow` | `false` | wolny skan całej pamięci modułu i dziennik zmian w `/share/hewalex2mqtt/skan/` (do rozpracowywania rejestrów; można wyłączyć) |
 | `skan_od` / `skan_do` | `0` / `2600` | zakres skanu |
 | `log_level` | `info` | `debug` pokazuje ramki |
 | `mqtt_override` | wyłączone | ręczny broker MQTT (host/port/user/hasło) |
