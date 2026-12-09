@@ -379,3 +379,10 @@ Rejestry pochodzą z jednej instalacji (PG-426 G-426-P03, MG-426 MG426-P02-2U3).
 | 460 | etap pracy 0–10 | |
 | 212 | 0 postój / 19–20 praca | |
 - Rejestry obiegu chłodniczego 300–330 są w szum.json (nie logowane po 1. dniu).
+
+## Support
+
+Hewalex PCCO MQTT jest darmowy i bez reklam. Jeśli pomógł Ci połączyć pompę ciepła Hewalex z Home Assistant, możesz postawić mi kawę:
+
+[![Buy me a coffee on Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/strzempa)
+[![Sponsor on GitHub](https://img.shields.io/badge/GitHub%20Sponsors-%E2%9D%A4-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/strzempa)
