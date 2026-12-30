@@ -27,6 +27,25 @@
 - [`hewalex2mqtt/`](hewalex2mqtt) — **dodatek Home Assistant** (instalacja niżej),
 - [`examples/`](examples) — przykładowy panel Lovelace.
 
+## Na czym testowane
+
+Mapa rejestrów i dodatek powstały i są na co dzień używane na jednej instalacji:
+
+| Element | Model |
+|---|---|
+| Pompa ciepła | **Hewalex PCCO MONO 11**, wersja **A** (R32, 2021 r.) |
+| Jednostka zewnętrzna | `HPOM011Z0A` |
+| Jednostka wewnętrzna | `HPOM020W6A` (wbudowana grzałka 6 kW) |
+| Panel sterujący | PG-426, wersja `G-426-P03` |
+| Moduł wykonawczy | MG-426, wersja `MG426-P02-2U3` |
+| Bufor CO | Hewalex ZB HX80 (80 l) |
+| Zasobnik CWU | OKC 250 NTR/HP (250 l) |
+| Konwerter RS485 → Wi-Fi | USR-DR164 |
+
+Inne moce PCCO MONO i nowsze wersje (B–G, moduł `MG426-P04`) **nie były sprawdzane** — mogą działać tak samo, ale rejestry mogą się różnić. Jeśli uruchomisz dodatek na innym modelu, daj znać w [Issues](../../issues).
+
+> **EN:** tested on a Hewalex PCCO MONO 11 version A (`HPOM011Z0A` + `HPOM020W6A`), panel `G-426-P03`, module `MG426-P02-2U3`. Other models and versions are untested.
+
 ## Instalacja dodatku w Home Assistant
 
 [![Dodaj repozytorium do Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fstrzempa%2Fhewalex-pcco-mqtt)
