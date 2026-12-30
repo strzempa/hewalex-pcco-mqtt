@@ -16,6 +16,7 @@ export SKAN="$(bashio::config 'skan_rejestrow' 'true')"
 export CO1_LUSTRO_1182="$(bashio::config 'co1_lustro_1182' 'false')"
 export SKAN_OD="$(bashio::config 'skan_od' '0')"
 export SKAN_DO="$(bashio::config 'skan_do' '2600')"
+export ENERGIA_START_KWH="$(bashio::config 'energia_start_kwh' '0')"
 export STATE_FILE="/data/hewalex2mqtt_energy.json"
 export TZ="${TZ:-Europe/Warsaw}"
 

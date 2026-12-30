@@ -87,7 +87,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import serial  # noqa: E402
 from hewalex_geco.devices import PCCO  # noqa: E402
 
-VERSION = "1.2.0"
+VERSION = "1.2.3"
 
 try:
     import paho.mqtt.client as mqtt
@@ -139,6 +139,8 @@ def parse_args(argv=None):
     ap.add_argument("--device-id", default=env("DEVICE_ID", "hewalex_pcco"))
     ap.add_argument("--device-name", default=env("DEVICE_NAME", "Pompa ciepla Hewalex"))
     ap.add_argument("--state-file", default=env("STATE_FILE", "/data/hewalex2mqtt_energy.json"))
+    ap.add_argument("--energia-start", type=float, default=env("ENERGIA_START_KWH", 0.0, float),
+                    help="stan poczatkowy licznika energii w kWh, uzywany tylko gdy nie ma jeszcze pliku licznika")
     ap.add_argument("--allow-write", dest="allow_write", action="store_true",
                     default=env_bool("ALLOW_WRITE", False))
     ap.add_argument("--no-write", dest="allow_write", action="store_false")
@@ -630,12 +632,19 @@ def clock_diff(dt_str):
 # --------------------------------------------------------------------------- #
 
 class EnergyMeter:
-    def __init__(self, path):
+    def __init__(self, path, start_kwh=0.0):
         self.path = path
         self.kwh = 0.0
         self.last_ts = None
         self.last_w = None
-        self._load()
+        # 1.2.3: stan poczatkowy (np. po przejsciu z innej instalacji) tylko przy braku pliku;
+        # uszkodzony plik nie jest nadpisywany wartoscia startowa
+        if start_kwh and start_kwh > 0 and not os.path.exists(path):
+            self.kwh = float(start_kwh)
+            log.info("nowy licznik energii: start od %.3f kWh", self.kwh)
+            self.save()
+        else:
+            self._load()
 
     def _load(self):
         try:
@@ -1043,7 +1052,7 @@ def run(args):
     commands = queue.Queue()
     bridge = Bridge(args, commands)
     pump = Pump(args.host, args.port, args.ids)
-    meter = EnergyMeter(args.state_file)
+    meter = EnergyMeter(args.state_file, args.energia_start)
     stop = bridge.stop
 
     def on_signal(signum, frame):

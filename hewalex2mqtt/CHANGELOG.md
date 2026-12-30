@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.3 — 30.12.2026
+- Opcja `energia_start_kwh`: stan początkowy licznika energii sprężarki, gdy przenosisz dodatek z innej instalacji
+  (np. z dodatku lokalnego). Działa tylko przy pierwszym uruchomieniu, dopóki nie ma pliku licznika.
+- Numer wersji w kodzie zgodny z wersją dodatku (wcześniej pokazywał 1.2.0).
+
 ## 1.2.2 — 27.11.2026
 - Pierwsza publiczna wersja w repozytorium dodatków (`repository.yaml`).
 - Domyślnie: `allow_write: false`, `skan_rejestrow: false`, przykładowy `host`.

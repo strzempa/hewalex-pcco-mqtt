@@ -1,5 +1,5 @@
 name: Hewalex PCCO to MQTT
-version: "1.2.2"
+version: "1.2.3"
 slug: hewalex2mqtt
 url: https://github.com/strzempa/hewalex-pcco-mqtt
 description: Pompa ciepła Hewalex PCCO (sterownik PG-426 / moduł MG-426) przez konwerter RS485 USR-DR164. Odczyt czujników i nastaw, zapis zadanych CWU/CO1, auto-discovery Home Assistant.
@@ -28,6 +28,7 @@ options:
   co1_lustro_1182: false
   skan_od: 0
   skan_do: 2600
+  energia_start_kwh: 0
   mqtt_override:
     enabled: false
     host: core-mosquitto
@@ -49,6 +50,7 @@ schema:
   co1_lustro_1182: bool?
   skan_od: int(0,10000)?
   skan_do: int(0,10000)?
+  energia_start_kwh: float(0,)?
   mqtt_override:
     enabled: bool
     host: str

@@ -67,7 +67,9 @@ Niezależnie od tego, na panelu można ustawić programy czasowe na komfort cał
 
 Opcje: `host`/`port` konwertera, `interval` (15 s domyślnie; moduł odpowiada ~0.3 s na blok,
 4 bloki na cykl), `config_every` (co który cykl czytać nastawy), `allow_write`
-(domyślnie **false** → wszystkie encje tylko do odczytu; włącz świadomie, zapis na własne ryzyko).
+(domyślnie **false** → wszystkie encje tylko do odczytu; włącz świadomie, zapis na własne ryzyko),
+`energia_start_kwh` (stan początkowy licznika energii, np. przy przejściu z innej instalacji; używany tylko
+przy pierwszym uruchomieniu).
 
 ## Zapis
 
